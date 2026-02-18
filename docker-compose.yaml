@@ -1,0 +1,42 @@
+services:
+  db:
+    build: db
+    restart: always
+    networks:
+      - private_network
+
+  mongo-express:
+    image: mongo-express
+    restart: always
+    networks:
+      - private_network
+      - frontend_network
+    ports:
+      - 8081:8081
+    depends_on:
+      - db
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://db:27017/
+      ME_CONFIG_BASICAUTH: false
+  
+  backend:
+    build: server
+    networks:
+      - private_network
+      - frontend_network
+    env_file:
+      - .env
+    environment:
+      - MONGOCONNSTRING=mongodb://db:27017/
+    ports:
+      - 8000:5000
+    depends_on:
+      - db
+networks:
+  private_network:
+    driver: bridge
+
+  frontend_network:
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+    driver: bridge
